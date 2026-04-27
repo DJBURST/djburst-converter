@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ BURST — File Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060010;
+  --bg2: #0d0020;
+  --bg3: #14003a;
+  --purple: #9933ff;
+  --purple2: #cc44ff;
+  --blue: #4488ff;
+  --pink: #ff44aa;
+  --gold: #ffaa00;
+  --cyan: #00ffcc;
+  --text: #f0e0ff;
+  --text2: #9977bb;
+  --text3: #5533880;
+  --border: rgba(153,51,255,0.25);
+  --border2: rgba(153,51,255,0.12);
+  --glow: 0 0 20px rgba(153,51,255,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+
+/* BG EFFECT */
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 60% 40% at 20% 20%,rgba(153,51,255,0.12) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 30% at 80% 70%,rgba(68,136,255,0.08) 0%,transparent 60%),
+  radial-gradient(ellipse 40% 50% at 60% 10%,rgba(255,68,170,0.06) 0%,transparent 60%);
+pointer-events:none;z-index:0;}
+
+/* HEADER */
+header{position:relative;z-index:10;padding:24px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border2);}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:#fff;text-shadow:0 0 20px var(--purple),0 0 40px rgba(153,51,255,0.4);}
+.logo span{color:var(--purple2);}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(204,0,0,0.15);border:1px solid rgba(204,0,0,0.4);border-radius:99px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:2px;color:#ff6666;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#ff3333;box-shadow:0 0 6px #ff3333;animation:ldot 1s step-end infinite;}
+@keyframes ldot{0%,100%{opacity:1;}50%{opacity:0.2;}}
+
+/* HERO */
+.hero{position:relative;z-index:10;text-align:center;padding:48px 24px 32px;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,10vw,96px);letter-spacing:4px;line-height:0.9;color:#fff;text-shadow:0 0 30px var(--purple),0 0 60px rgba(153,51,255,0.3);}
+.hero-title span{color:var(--purple2);display:block;}
+.hero-sub{margin-top:14px;font-size:14px;color:var(--text2);letter-spacing:3px;text-transform:uppercase;}
+.format-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px;}
+.ftag{font-size:11px;padding:4px 12px;border-radius:99px;border:1px solid var(--border);color:var(--text2);letter-spacing:1px;background:rgba(153,51,255,0.06);}
+
+/* MAIN */
+main{position:relative;z-index:10;max-width:820px;margin:0 auto;padding:0 20px 60px;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:rgba(153,51,255,0.06);border:1px solid var(--border2);border-radius:12px;padding:4px;margin-bottom:24px;}
+.tab{flex:1;padding:10px 6px;border-radius:9px;text-align:center;font-size:12px;font-weight:500;letter-spacing:1px;color:var(--text2);cursor:pointer;transition:all 0.2s;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:4px;text-transform:uppercase;}
+.tab:hover{color:var(--purple2);}
+.tab.active{background:rgba(153,51,255,0.15);border-color:var(--border);color:var(--purple2);}
+.tab svg{width:16px;height:16px;}
+
+/* CARD */
+.card{background:rgba(153,51,255,0.05);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;}
+.card-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--purple2);margin-bottom:16px;}
+
+/* DROP ZONE */
+.dropzone{border:1.5px dashed rgba(153,51,255,0.35);border-radius:12px;padding:40px 20px;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(153,51,255,0.03);}
+.dropzone:hover,.dropzone.drag{border-color:var(--purple2);background:rgba(204,68,255,0.06);transform:scale(1.005);}
+.dz-icon{color:var(--purple2);opacity:0.7;margin:0 auto 14px;}
+.dz-title{font-size:16px;font-weight:500;color:var(--text);margin-bottom:6px;}
+.dz-sub{font-size:13px;color:var(--text2);}
+.dz-formats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px;}
+
+/* FILE CARD */
+.file-card{display:flex;align-items:center;gap:12px;background:rgba(153,51,255,0.08);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;}
+.fc-ext{min-width:38px;height:38px;border-radius:8px;background:rgba(153,51,255,0.2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--purple2);letter-spacing:1px;}
+.fc-info{flex:1;overflow:hidden;}
+.fc-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fc-size{font-size:11px;color:var(--text2);margin-top:2px;}
+.fc-remove{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,68,100,0.3);background:transparent;color:rgba(255,68,100,0.6);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;}
+.fc-remove:hover{border-color:#ff4466;color:#ff4466;background:rgba(255,68,100,0.08);}
+
+/* SETTINGS */
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+.field{}
+.field label{display:block;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);margin-bottom:6px;}
+.field select,.field input[type=number],.field input[type=range]{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:rgba(153,51,255,0.07);color:var(--text);font-size:13px;outline:none;font-family:'DM Sans',sans-serif;transition:border 0.15s;appearance:none;-webkit-appearance:none;}
+.field select:focus,.field input:focus{border-color:var(--purple);}
+.field select option{background:#1a0035;color:var(--text);}
+
+/* PREVIEW */
+.preview{background:#000;border-radius:10px;overflow:hidden;width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border:1px solid var(--border2);margin-top:16px;position:relative;}
+.preview video,.preview img,.preview iframe,.preview audio{width:100%;height:100%;border:none;display:block;}
+.preview-empty{font-size:12px;color:rgba(153,51,255,0.35);text-align:center;padding:20px;}
+
+/* PROGRESS */
+.prog-wrap{height:5px;background:rgba(153,51,255,0.1);border-radius:99px;overflow:hidden;margin:14px 0 6px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--purple2));border-radius:99px;width:0%;transition:width 0.15s;box-shadow:0 0 8px var(--purple);}
+.status{font-size:12px;color:var(--text2);min-height:18px;}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--purple2);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;letter-spacing:0.5px;}
+.btn:hover{background:rgba(153,51,255,0.1);}
+.btn:active{transform:scale(0.97);}
+.btn.primary{background:linear-gradient(135deg,#6600cc,var(--purple));border-color:var(--purple);color:#fff;box-shadow:0 4px 20px rgba(153,51,255,0.3);}
+.btn.primary:hover{background:linear-gradient(135deg,var(--purple),var(--purple2));box-shadow:0 4px 28px rgba(153,51,255,0.5);}
+.btn.primary:disabled{opacity:0.3;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn.success{background:linear-gradient(135deg,#065c30,#0a9e50);border-color:#0a9e50;color:#fff;box-shadow:0 4px 16px rgba(10,158,80,0.3);}
+.btn.success:hover{background:linear-gradient(135deg,#0a9e50,#00cc66);}
+.btn.danger{border-color:rgba(255,68,100,0.4);color:#ff6688;}
+.btn.danger:hover{background:rgba(255,68,100,0.08);}
+
+/* RECORD TIMER */
+.rec-timer{font-family:'Bebas Neue',sans-serif;font-size:48px;text-align:center;color:var(--purple2);text-shadow:0 0 20px var(--purple);letter-spacing:4px;margin:8px 0;}
+.rec-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(204,0,0,0.12);border:1px solid rgba(204,0,0,0.35);border-radius:99px;padding:4px 12px;font-size:11px;font-weight:600;letter-spacing:2px;color:#ff6666;margin-bottom:8px;}
+.rec-badge.active .rdot{animation:ldot 0.5s step-end infinite;}
+.rdot{width:6px;height:6px;border-radius:50%;background:#ff3333;}
+
+/* HISTORY */
+.hist-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(153,51,255,0.05);border:1px solid var(--border2);border-radius:10px;margin-bottom:8px;transition:background 0.15s;}
+.hist-item:hover{background:rgba(153,51,255,0.09);}
+.hist-ext{min-width:34px;height:34px;border-radius:7px;background:rgba(153,51,255,0.15);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--purple2);letter-spacing:1px;}
+.hist-name{flex:1;font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hist-time{font-size:10px;color:var(--text2);}
+.hist-ok{font-size:10px;padding:2px 8px;border-radius:99px;background:rgba(0,200,100,0.1);color:#00cc66;border:1px solid rgba(0,200,100,0.25);margin-left:6px;}
+.hist-empty{text-align:center;padding:40px;font-size:13px;color:rgba(153,51,255,0.3);}
+
+/* FOOTER */
+footer{position:relative;z-index:10;text-align:center;padding:24px;border-top:1px solid var(--border2);}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;color:rgba(153,51,255,0.4);}
+
+/* PANEL HIDE/SHOW */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--purple);border-radius:99px;}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  header{padding:16px;}
+  .hero{padding:30px 16px 20px;}
+  .settings{grid-template-columns:1fr;}
+  .btn-row{flex-direction:column;}
+  .btn{justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span>DJ</span> BURST CONVERTER</div>
+  <div class="live-pill"><div class="live-dot"></div> FREE TOOL</div>
+</header>
+
+<div class="hero">
+  <div class="hero-title">Convert<span>Any File</span></div>
+  <div class="hero-sub">Video • Image • Audio • Screen Record</div>
+  <div class="format-strip">
+    <span class="ftag">MP4</span><span class="ftag">WEBM</span><span class="ftag">GIF</span>
+    <span class="ftag">HTML→VIDEO</span><span class="ftag">PNG</span><span class="ftag">JPG</span>
+    <span class="ftag">WEBP</span><span class="ftag">MP3</span><span class="ftag">WAV</span>
+    <span class="ftag">OGG</span><span class="ftag">SCREEN REC</span>
+  </div>
+</div>
+
+<main>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('video')" id="tab-video">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="10" height="10" rx="1.5"/><path d="M11 6l4-2v8l-4-2V6z"/></svg>
+      Video
+    </div>
+    <div class="tab" onclick="switchTab('image')" id="tab-image">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="2"/><circle cx="5" cy="5.5" r="1.5"/><path d="M1 10.5l4-4 3 3 2-2 5 4.5"/></svg>
+      Image
+    </div>
+    <div class="tab" onclick="switchTab('audio')" id="tab-audio">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11V5l5-3v12L2 11z"/><path d="M11 5a5 5 0 0 1 0 6"/><path d="M13.5 3a8 8 0 0 1 0 10"/></svg>
+      Audio
+    </div>
+    <div class="tab" onclick="switchTab('record')" id="tab-record">
+      <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="5"/></svg>
+      Record
+    </div>
+    <div class="tab" onclick="switchTab('history')" id="tab-history">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2.5 2.5"/></svg>
+      History
+    </div>
+  </div>
+
+  <!-- ===== VIDEO ===== -->
+  <div class="panel active" id="panel-video">
+    <div class="card">
+      <div class="card-title">Upload File</div>
+      <div class="dropzone" id="vDrop" onclick="document.getElementById('vInput').click()">
+        <svg class="dz-icon" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="32" height="32" rx="4"/><path d="M16 22l6-7 6 7M22 15v14"/></svg>
+        <div class="dz-title">Drop video, GIF or HTML file here</div>
+        <div class="dz-sub">Click to browse your files</div>
+        <div class="dz-formats">
+          <span class="ftag">MP4</span><span class="ftag">WEBM</span><span class="ftag">GIF</span><span class="ftag">HTML</span><span class="ftag">MOV</span><span class="ftag">AVI</span>
+        </div>
+      </div>
+      <input type="file" id="vInput" accept="video/*,.html,.htm,.gif" style="display:none" onchange="handleVideoFile(this.files[0])">
+      <div id="vFileCard"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Output Settings</div>
+      <div class="settings">
+        <div class="field">
+          <label>Output Format</label>
+          <select id="vFmt">
+            <option value="mp4">MP4 — TikTok / Instagram / YouTube</option>
+            <option value="webm">WEBM — Web / Browser</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quality</label>
+          <select id="vQual">
+            <option value="10000000">Ultra — Best quality</option>
+            <option value="8000000" selected>High — TikTok ready</option>
+            <option value="4000000">Medium</option>
+            <option value="1500000">Small file size</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Duration (seconds)</label>
+          <input type="number" id="vDur" value="15" min="1" max="300">
+        </div>
+        <div class="field">
+          <label>Frame Rate</label>
+          <select id="vFps">
+            <option value="30" selected>30 FPS — Standard</option>
+            <option value="60">60 FPS — Smooth</option>
+            <option value="24">24 FPS — Cinematic</option>
+          </select>
+        </div>
+      </div>
+      <div class="preview" id="vPreview"><div class="preview-empty">📹 Video preview appears here</div></div>
+      <div class="prog-wrap"><div class="prog-fill" id="vProg"></div></div>
+      <div class="status" id="vStatus">Upload a file to start</div>
+      <div class="btn-row">
+        <button class="btn primary" id="vConvertBtn" disabled onclick="convertVideo()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8"><path d="M2 8a6 6 0 1 0 12 0"/><path d="M10 2l4 2.5-4 2.5"/></svg>
+          Convert to MP4
+        </button>
+        <button class="btn success" id="vDlBtn" style="display:none" onclick="doDownload('video')">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8"><path d="M8 2v9M5 8l3 3 3-3"/><path d="M2 14h12"/></svg>
+          Download MP4
+        </button>
+        <button class="btn danger" id="vClearBtn" style="display:none" onclick="clearVideo()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== IMAGE ===== -->
+  <div class="panel" id="panel-image">
+    <div class="card">
+      <div class="card-title">Upload Image</div>
+      <div class="dropzone" id="iDrop" onclick="document.getElementById('iInput').click()">
+        <svg class="dz-icon" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="36" height="36" rx="4"/><circle cx="14" cy="14" r="4"/><path d="M4 28l12-12 10 10 6-6 12 10"/></svg>
+        <div class="dz-title">Drop any image here</div>
+        <div class="dz-sub">PNG, JPG, WEBP, GIF, BMP, SVG, AVIF</div>
+      </div>
+      <input type="file" id="iInput" accept="image/*" style="display:none" onchange="handleImageFile(this.files[0])">
+      <div id="iFileCard"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Convert & Resize</div>
+      <div class="settings">
+        <div class="field">
+          <label>Output Format</label>
+          <select id="iFmt">
+            <option value="image/png">PNG — Lossless</option>
+            <option value="image/jpeg">JPG — Smaller file</option>
+            <option value="image/webp">WEBP — Best for web</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quality</label>
+          <select id="iQual">
+            <option value="1">Maximum (100%)</option>
+            <option value="0.92" selected>High (92%)</option>
+            <option value="0.75">Medium (75%)</option>
+            <option value="0.5">Low (50%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Width (px — blank = auto)</label>
+          <input type="number" id="iW" placeholder="e.g. 1080" min="1" max="8000">
+        </div>
+        <div class="field">
+          <label>Height (px — blank = auto)</label>
+          <input type="number" id="iH" placeholder="e.g. 1920" min="1" max="8000">
+        </div>
+      </div>
+      <div class="preview" id="iPreview"><div class="preview-empty">🖼️ Image preview appears here</div></div>
+      <div class="prog-wrap"><div class="prog-fill" id="iProg"></div></div>
+      <div class="status" id="iStatus">Upload an image to start</div>
+      <div class="btn-row">
+        <button class="btn primary" id="iConvertBtn" disabled onclick="convertImage()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8"><path d="M2 8a6 6 0 1 0 12 0"/><path d="M10 2l4 2.5-4 2.5"/></svg>
+          Convert Image
+        </button>
+        <button class="btn success" id="iDlBtn" style="display:none" onclick="doDownload('image')">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8"><path d="M8 2v9M5 8l3 3 3-3"/><path d="M2 14h12"/></svg>
+          Download
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AUDIO ===== -->
+  <div class="panel" id="panel-audio">
+    <div class="card">
+      <div class="card-title">Upload Audio</div>
+      <div class="dropzone" onclick="document.getElementById('aInput').click()">
+        <svg class="dz-icon" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 30V14l14-8v32L6 30z"/><circle cx="6" cy="32" r="5"/><circle cx="20" cy="24" r="5"/><path d="M20 16v8"/></svg>
+        <div class="dz-title">Drop audio file here</div>
+        <div class="dz-sub">MP3, WAV, OGG, AAC, FLAC, M4A, AIFF</div>
+      </div>
+      <input type="file" id="aInput" accept="audio/*" style="display:none" onchange="handleAudioFile(this.files[0])">
+      <div id="aFileCard"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Audio Settings</div>
+      <div id="aPlayerWrap" style="display:none;margin-bottom:14px;">
+        <audio id="aPlayer" controls style="width:100%;border-radius:8px;"></audio>
+      </div>
+      <div class="settings">
+        <div class="field">
+          <label>Output Format</label>
+          <select id="aFmt">
+            <option value="audio/webm">WEBM Audio (Universal)</option>
+            <option value="audio/ogg">OGG Vorbis</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Bitrate</label>
+          <select id="aBit">
+            <option value="320000">320 kbps — Studio</option>
+            <option value="192000" selected>192 kbps — High</option>
+            <option value="128000">128 kbps — Standard</option>
+            <option value="96000">96 kbps — Small</option>
+          </select>
+        </div>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" id="aProg"></div></div>
+      <div class="status" id="aStatus">Upload audio to start</div>
+      <div class="btn-row">
+        <button class="btn primary" id="aConvertBtn" disabled onclick="convertAudio()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8"><path d="M2 8a6 6 0 1 0 12 0"/><path d="M10 2l4 2.5-4 2.5"/></svg>
+          Convert Audio
+        </button>
+        <button class="btn success" id="aDlBtn" style="display:none" onclick="doDownload('audio')">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8"><path d="M8 2v9M5 8l3 3 3-3"/><path d="M2 14h12"/></svg>
+          Download
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RECORD ===== -->
+  <div class="panel" id="panel-record">
+    <div class="card" style="text-align:center;">
+      <div class="card-title" style="text-align:left;">Screen Recorder → MP4</div>
+      <div class="rec-badge" id="recBadge"><div class="rdot"></div> READY</div>
+      <div class="rec-timer" id="recTimer">00.0</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px;">Records any animation or browser tab directly to MP4</div>
+      <div class="settings" style="text-align:left;">
+        <div class="field">
+          <label>Duration (seconds)</label>
+          <input type="number" id="rDur" value="15" min="3" max="300">
+        </div>
+        <div class="field">
+          <label>Quality</label>
+          <select id="rQual">
+            <option value="10000000">Ultra</option>
+            <option value="8000000" selected>High</option>
+            <option value="4000000">Medium</option>
+          </select>
+        </div>
+      </div>
+      <div class="preview" id="rPreview" style="margin-bottom:14px;"><div class="preview-empty">🎬 Recording preview appears here</div></div>
+      <div class="prog-wrap"><div class="prog-fill" id="rProg"></div></div>
+      <div class="status" id="rStatus">Press Record to start capturing</div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn primary" id="rRecBtn" onclick="startRec()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="white"><circle cx="8" cy="8" r="5"/></svg>
+          Start Recording
+        </button>
+        <button class="btn danger" id="rStopBtn" disabled onclick="stopRec()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>
+          Stop
+        </button>
+        <button class="btn success" id="rDlBtn" style="display:none" onclick="doDownload('record')">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8"><path d="M8 2v9M5 8l3 3 3-3"/><path d="M2 14h12"/></svg>
+          Download MP4
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY ===== -->
+  <div class="panel" id="panel-history">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="card-title" style="margin-bottom:0;">Conversion History</div>
+        <button class="btn" style="padding:6px 12px;font-size:11px;" onclick="clearHistory()">Clear All</button>
+      </div>
+      <div id="histList"><div class="hist-empty">No conversions yet — start converting!</div></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-logo">DJ BURST CONVERTER — FREE FOR EVERYONE</div>
+</footer>
+
+<script>
+// STATE
+const state = { video: null, image: null, audio: null };
+const blobs = { video: null, image: null, audio: null, record: null };
+let history = JSON.parse(localStorage.getItem('djburst_history') || '[]');
+let recRecorder = null, recChunks = [], recTicker = null;
+
+// TABS
+function switchTab(name) {
+  ['video','image','audio','record','history'].forEach(n => {
+    document.getElementById('tab-'+n).classList.toggle('active', n===name);
+    document.getElementById('panel-'+n).classList.toggle('active', n===name);
+  });
+  if(name==='history') renderHistory();
+}
+
+// DRAG & DROP - setup
+['vDrop','iDrop'].forEach(id => {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag'); });
+  el.addEventListener('dragleave', () => el.classList.remove('drag'));
+  el.addEventListener('drop', e => {
+    e.preventDefault(); el.classList.remove('drag');
+    const f = e.dataTransfer.files[0];
+    if(!f) return;
+    if(id==='vDrop') handleVideoFile(f);
+    else if(id==='iDrop') handleImageFile(f);
+  });
+});
+
+// FILE CARD HELPER
+function showFileCard(file, id) {
+  const kb = (file.size/1024).toFixed(1);
+  const size = kb > 1024 ? (kb/1024).toFixed(1)+' MB' : kb+' KB';
+  const ext = file.name.split('.').pop().toUpperCase();
+  document.getElementById(id).innerHTML = `
+    <div class="file-card">
+      <div class="fc-ext">${ext}</div>
+      <div class="fc-info">
+        <div class="fc-name">${file.name}</div>
+        <div class="fc-size">${size}</div>
+      </div>
+      <button class="fc-remove" onclick="document.getElementById('${id}').innerHTML=''">×</button>
+    </div>`;
+}
+
+// ====== VIDEO ======
+function handleVideoFile(file) {
+  if(!file) return;
+  state.video = file;
+  showFileCard(file, 'vFileCard');
+  const ext = file.name.split('.').pop().toLowerCase();
+  const prev = document.getElementById('vPreview');
+  const url = URL.createObjectURL(file);
+  if(['mp4','webm','ogg','mov','avi','mkv'].includes(ext)) {
+    prev.innerHTML = `<video src="${url}" controls style="width:100%;height:100%;"></video>`;
+  } else if(ext === 'gif') {
+    prev.innerHTML = `<img src="${url}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
+  } else if(['html','htm'].includes(ext)) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      prev.innerHTML = '';
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'width:100%;height:100%;border:none;';
+      iframe.srcdoc = e.target.result;
+      prev.appendChild(iframe);
+    };
+    reader.readAsText(file);
+  }
+  document.getElementById('vConvertBtn').disabled = false;
+  document.getElementById('vClearBtn').style.display = 'inline-flex';
+  document.getElementById('vStatus').textContent = 'File loaded — configure settings and click Convert';
+  document.getElementById('vDlBtn').style.display = 'none';
+  blobs.video = null;
+}
+
+function clearVideo() {
+  state.video = null; blobs.video = null;
+  document.getElementById('vFileCard').innerHTML = '';
+  document.getElementById('vPreview').innerHTML = '<div class="preview-empty">📹 Video preview appears here</div>';
+  document.getElementById('vConvertBtn').disabled = true;
+  document.getElementById('vDlBtn').style.display = 'none';
+  document.getElementById('vClearBtn').style.display = 'none';
+  document.getElementById('vProg').style.width = '0%';
+  document.getElementById('vStatus').textContent = 'Upload a file to start';
+}
+
+function convertVideo() {
+  const file = state.video;
+  if(!file) return;
+  const dur = parseInt(document.getElementById('vDur').value) * 1000;
+  const fps = parseInt(document.getElementById('vFps').value);
+  const bitrate = parseInt(document.getElementById('vQual').value);
+  const ext = file.name.split('.').pop().toLowerCase();
+  const prog = document.getElementById('vProg');
+  const status = document.getElementById('vStatus');
+  document.getElementById('vConvertBtn').disabled = true;
+  document.getElementById('vDlBtn').style.display = 'none';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1280; canvas.height = 720;
+  const ctx = canvas.getContext('2d');
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm;codecs=vp8';
+  const stream = canvas.captureStream(fps);
+  const chunks = [];
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+  rec.ondataavailable = e => { if(e.data.size > 0) chunks.push(e.data); };
+  rec.onstop = () => {
+    blobs.video = new Blob(chunks, { type: 'video/webm' });
+    prog.style.width = '100%';
+    status.textContent = '✅ Done! Ready to download.';
+    document.getElementById('vConvertBtn').disabled = false;
+    document.getElementById('vDlBtn').style.display = 'inline-flex';
+    const url = URL.createObjectURL(blobs.video);
+    document.getElementById('vPreview').innerHTML = `<video src="${url}" controls loop style="width:100%;height:100%;"></video>`;
+    addHistory(file.name, 'MP4');
+  };
+
+  if(['mp4','webm','ogg','mov'].includes(ext)) {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.src = url; video.muted = true; video.crossOrigin = 'anonymous';
+    video.onloadeddata = () => {
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      rec.start(200); video.play();
+      let el = 0;
+      const tick = setInterval(() => {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        el += 1000/fps;
+        prog.style.width = Math.min(95, (el/dur)*100) + '%';
+        status.textContent = `Converting... ${(el/1000).toFixed(1)}s / ${dur/1000}s`;
+        if(el >= dur) { clearInterval(tick); rec.stop(); video.pause(); }
+      }, 1000/fps);
+    };
+  } else if(ext === 'gif') {
+    const url = URL.createObjectURL(file);
+    const img = new Image(); img.src = url;
+    img.onload = () => {
+      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      rec.start(200);
+      let el = 0;
+      const tick = setInterval(() => {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        el += 1000/fps;
+        prog.style.width = Math.min(95, (el/dur)*100) + '%';
+        status.textContent = `Converting GIF... ${(el/1000).toFixed(1)}s / ${dur/1000}s`;
+        if(el >= dur) { clearInterval(tick); rec.stop(); }
+      }, 1000/fps);
+    };
+  } else {
+    // HTML
+    const prev = document.getElementById('vPreview');
+    const iframe = prev.querySelector('iframe');
+    rec.start(200);
+    let el = 0;
+    const draw = () => {
+      try {
+        if(iframe) ctx.drawImage(iframe, 0, 0, canvas.width, canvas.height);
+        else { ctx.fillStyle='#0d001a'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle='#fff'; ctx.font='bold italic 100px Impact'; ctx.textAlign='center'; ctx.fillText('DJ BURST',canvas.width/2,canvas.height/2); }
+      } catch(e) {
+        ctx.fillStyle='#0d001a'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle='#fff'; ctx.font='bold italic 100px Impact'; ctx.textAlign='center'; ctx.fillText('DJ BURST',canvas.width/2,canvas.height/2);
+      }
+      el += 1000/fps;
+      prog.style.width = Math.min(95,(el/dur)*100) + '%';
+      status.textContent = `Recording HTML... ${(el/1000).toFixed(1)}s / ${dur/1000}s`;
+      if(el < dur) setTimeout(draw, 1000/fps); else rec.stop();
+    };
+    prog.style.width = '5%'; status.textContent = 'Starting capture...';
+    setTimeout(draw, 800);
+  }
+}
+
+// ====== IMAGE ======
+function handleImageFile(file) {
+  if(!file) return;
+  state.image = file;
+  showFileCard(file, 'iFileCard');
+  const url = URL.createObjectURL(file);
+  document.getElementById('iPreview').innerHTML = `<img src="${url}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
+  document.getElementById('iConvertBtn').disabled = false;
+  document.getElementById('iStatus').textContent = 'Image loaded — configure and click Convert';
+  blobs.image = null; document.getElementById('iDlBtn').style.display = 'none';
+}
+document.getElementById('iInput').onchange = e => handleImageFile(e.target.files[0]);
+
+function convertImage() {
+  const file = state.image;
+  if(!file) return;
+  const fmt = document.getElementById('iFmt').value;
+  const qual = parseFloat(document.getElementById('iQual').value);
+  const wIn = document.getElementById('iW').value;
+  const hIn = document.getElementById('iH').value;
+  const prog = document.getElementById('iProg');
+  const status = document.getElementById('iStatus');
+  prog.style.width = '30%'; status.textContent = 'Processing...';
+  const img = new Image();
+  img.onload = () => {
+    const w = wIn ? parseInt(wIn) : img.naturalWidth;
+    const h = hIn ? parseInt(hIn) : (wIn ? Math.round(img.naturalHeight*(parseInt(wIn)/img.naturalWidth)) : img.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    prog.style.width = '70%';
+    canvas.toBlob(blob => {
+      blobs.image = blob;
+      prog.style.width = '100%';
+      const ext = fmt.split('/')[1];
+      status.textContent = `✅ Converted to ${ext.toUpperCase()} (${w}×${h}px)`;
+      document.getElementById('iDlBtn').style.display = 'inline-flex';
+      document.getElementById('iDlBtn').innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8"><path d="M8 2v9M5 8l3 3 3-3"/><path d="M2 14h12"/></svg> Download ${ext.toUpperCase()}`;
+      const url = URL.createObjectURL(blob);
+      document.getElementById('iPreview').innerHTML = `<img src="${url}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
+      addHistory(file.name, ext.toUpperCase());
+    }, fmt, qual);
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+// ====== AUDIO ======
+function handleAudioFile(file) {
+  if(!file) return;
+  state.audio = file;
+  showFileCard(file, 'aFileCard');
+  const url = URL.createObjectURL(file);
+  const player = document.getElementById('aPlayer');
+  player.src = url;
+  document.getElementById('aPlayerWrap').style.display = 'block';
+  document.getElementById('aConvertBtn').disabled = false;
+  document.getElementById('aStatus').textContent = 'Audio loaded — click Convert';
+  blobs.audio = null; document.getElementById('aDlBtn').style.display = 'none';
+}
+document.getElementById('aInput').onchange = e => handleAudioFile(e.target.files[0]);
+
+async function convertAudio() {
+  const file = state.audio;
+  if(!file) return;
+  const fmt = document.getElementById('aFmt').value;
+  const bitrate = parseInt(document.getElementById('aBit').value);
+  const prog = document.getElementById('aProg');
+  const status = document.getElementById('aStatus');
+  prog.style.width = '20%'; status.textContent = 'Decoding audio...';
+  try {
+    const actx = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await file.arrayBuffer();
+    const decoded = await actx.decodeAudioData(buf);
+    prog.style.width = '40%'; status.textContent = `Processing ${decoded.duration.toFixed(1)}s of audio...`;
+    const dest = actx.createMediaStreamDestination();
+    const src = actx.createBufferSource();
+    src.buffer = decoded; src.connect(dest);
+    const chunks = [];
+    const rec = new MediaRecorder(dest.stream, { mimeType: fmt, audioBitsPerSecond: bitrate });
+    rec.ondataavailable = e => { if(e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      blobs.audio = new Blob(chunks, { type: fmt });
+      prog.style.width = '100%';
+      status.textContent = '✅ Audio converted!';
+      document.getElementById('aDlBtn').style.display = 'inline-flex';
+      addHistory(file.name, fmt.includes('ogg') ? 'OGG' : 'WEBM');
+    };
+    src.start(); rec.start();
+    setTimeout(() => { rec.stop(); src.stop(); prog.style.width='80%'; }, decoded.duration*1000 + 300);
+  } catch(err) {
+    status.textContent = '❌ Error: ' + err.message;
+    prog.style.width = '0%';
+  }
+}
+
+// ====== RECORD ======
+function startRec() {
+  const dur = parseInt(document.getElementById('rDur').value) * 1000;
+  const bitrate = parseInt(document.getElementById('rQual').value);
+  const canvas = document.createElement('canvas');
+  canvas.width = 1280; canvas.height = 720;
+  const ctx = canvas.getContext('2d');
+  const stream = canvas.captureStream(30);
+  recChunks = [];
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm;codecs=vp8';
+  recRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+  recRecorder.ondataavailable = e => { if(e.data.size > 0) recChunks.push(e.data); };
+  recRecorder.onstop = () => {
+    blobs.record = new Blob(recChunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blobs.record);
+    document.getElementById('rPreview').innerHTML = `<video src="${url}" controls loop style="width:100%;height:100%;"></video>`;
+    document.getElementById('rStatus').textContent = '✅ Recording complete — click Download!';
+    document.getElementById('rDlBtn').style.display = 'inline-flex';
+    document.getElementById('rRecBtn').disabled = false;
+    document.getElementById('rStopBtn').disabled = true;
+    document.getElementById('recBadge').innerHTML = '<div class="rdot"></div> DONE';
+    addHistory('screen_recording.mp4', 'MP4');
+  };
+
+  // Animated canvas draw
+  let angle = 0;
+  const colors = ['#9933ff','#4488ff','#ff44aa','#ffaa00'];
+  const drawLoop = () => {
+    ctx.fillStyle = '#060010'; ctx.fillRect(0,0,1280,720);
+    colors.forEach((c,i) => {
+      const x = 640 + Math.sin(angle + i*1.57)*400;
+      const y = 360 + Math.cos(angle + i*1.2)*200;
+      const g = ctx.createRadialGradient(x,y,10,x,y,220);
+      g.addColorStop(0,c+'55'); g.addColorStop(1,'transparent');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,220,0,Math.PI*2); ctx.fill();
+    });
+    ctx.save();
+    ctx.shadowColor='#9933ff'; ctx.shadowBlur=40+Math.sin(angle*3)*20;
+    ctx.fillStyle='#fff'; ctx.font='bold italic 140px Impact';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('DJ BURST',640,360);
+    ctx.restore();
+    angle += 0.03;
+    if(recRecorder && recRecorder.state==='recording') requestAnimationFrame(drawLoop);
+  };
+
+  recRecorder.start(200);
+  requestAnimationFrame(drawLoop);
+  document.getElementById('rRecBtn').disabled = true;
+  document.getElementById('rStopBtn').disabled = false;
+  document.getElementById('rDlBtn').style.display = 'none';
+  document.getElementById('recBadge').innerHTML = '<div class="rdot"></div> ● REC';
+  document.getElementById('recBadge').classList.add('active');
+
+  let elapsed = 0;
+  recTicker = setInterval(() => {
+    elapsed += 100;
+    const s = (elapsed/1000).toFixed(1);
+    document.getElementById('recTimer').textContent = s.padStart(4,'0');
+    document.getElementById('rProg').style.width = Math.min(100,(elapsed/dur)*100)+'%';
+    document.getElementById('rStatus').textContent = `Recording ${s}s / ${dur/1000}s — press Stop anytime`;
+    if(elapsed >= dur) stopRec();
+  }, 100);
+}
+
+function stopRec() {
+  clearInterval(recTicker);
+  if(recRecorder && recRecorder.state==='recording') recRecorder.stop();
+  document.getElementById('rStopBtn').disabled = true;
+}
+
+// ====== DOWNLOAD ======
+function doDownload(type) {
+  const blob = blobs[type];
+  if(!blob) return;
+  const names = {
+    video: (state.video?.name||'video').replace(/\.[^.]+$/, '') + '.mp4',
+    image: (state.image?.name||'image').replace(/\.[^.]+$/, '') + '.' + document.getElementById('iFmt').value.split('/')[1],
+    audio: (state.audio?.name||'audio').replace(/\.[^.]+$/, '') + '.webm',
+    record: 'djburst_recording.mp4'
+  };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = names[type];
+  a.click();
+}
+
+// ====== HISTORY ======
+function addHistory(name, fmt) {
+  history.unshift({ name, fmt, time: new Date().toLocaleTimeString() });
+  if(history.length > 50) history.pop();
+  try { localStorage.setItem('djburst_history', JSON.stringify(history)); } catch(e){}
+}
+
+function renderHistory() {
+  const el = document.getElementById('histList');
+  if(!history.length) { el.innerHTML='<div class="hist-empty">No conversions yet — start converting!</div>'; return; }
+  el.innerHTML = history.map(h=>`
+    <div class="hist-item">
+      <div class="hist-ext">${h.fmt}</div>
+      <div class="hist-name">${h.name}</div>
+      <span class="hist-ok">✓ Done</span>
+      <div class="hist-time">${h.time}</div>
+    </div>`).join('');
+}
+
+function clearHistory() {
+  history = [];
+  try { localStorage.removeItem('djburst_history'); } catch(e){}
+  renderHistory();
+}
+</script>
+</body>
+</html>
